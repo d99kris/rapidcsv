@@ -801,23 +801,23 @@ namespace rapidcsv
     void RemoveColumn(const size_t pColumnIdx)
     {
       const size_t dataColumnIdx = GetDataColumnIndex(pColumnIdx);
-      for (auto itRow = mData.begin(); itRow != mData.end(); ++itRow)
+      const size_t firstRow = static_cast<size_t>(std::max(mLabelParams.mColumnNameIdx, 0));
+
+      // Check every row before erasing so a missing cell leaves the document intact.
+      for (size_t rowIdx = firstRow; rowIdx < mData.size(); ++rowIdx)
       {
-        if (std::distance(mData.begin(), itRow) >= mLabelParams.mColumnNameIdx)
+        if (dataColumnIdx >= mData[rowIdx].size())
         {
-          if (dataColumnIdx < itRow->size())
-          {
-            itRow->erase(itRow->begin() + static_cast<std::ptrdiff_t>(dataColumnIdx));
-          }
-          else
-          {
-            const std::string errStr = "column out of range: " +
-              std::to_string(pColumnIdx) + " (on row " +
-              std::to_string(std::distance(mData.begin(), itRow)) +
-              ")";
-            throw std::out_of_range(errStr);
-          }
+          const std::string errStr = "column out of range: " +
+            std::to_string(pColumnIdx) + " (on row " + std::to_string(rowIdx) + ")";
+          throw std::out_of_range(errStr);
         }
+      }
+
+      for (size_t rowIdx = firstRow; rowIdx < mData.size(); ++rowIdx)
+      {
+        auto& row = mData[rowIdx];
+        row.erase(row.begin() + static_cast<std::ptrdiff_t>(dataColumnIdx));
       }
 
       UpdateColumnNames();
