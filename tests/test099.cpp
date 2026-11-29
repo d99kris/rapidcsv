@@ -33,6 +33,11 @@ int main()
     // column D, while existing, has not data on all rows, thus out of range.
     ExpectExceptionMsg(doc.RemoveColumn("D"), std::out_of_range,
                        "column out of range: 1 (on row 2)");
+
+    // Failed removal leaves both the header and preceding rows intact.
+    unittest::ExpectEqual(std::string, doc.GetColumnName(1), "D");
+    unittest::ExpectEqual(int, doc.GetCell<int>("D", "1"), 6561);
+    unittest::ExpectEqual(int, doc.GetCell<int>("C", "2"), 256);
   }
   catch (const std::exception& ex)
   {
