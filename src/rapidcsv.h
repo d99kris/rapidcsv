@@ -639,7 +639,7 @@ namespace rapidcsv
       {
         if (mColumnNames.find(pColumnName) != mColumnNames.end())
         {
-          return static_cast<int>(mColumnNames.at(pColumnName)) - (mLabelParams.mRowNameIdx + 1);
+          return (static_cast<int>(mColumnNames.at(pColumnName)) - 1) - mLabelParams.mRowNameIdx;
         }
       }
       return -1;
@@ -673,7 +673,7 @@ namespace rapidcsv
               std::to_string(itRow->size() - GetDataColumnIndex(0)) +
               " (number of columns on row index " +
               std::to_string(std::distance(mData.begin(), itRow) -
-                             (mLabelParams.mColumnNameIdx + 1)) + ")";
+                             mLabelParams.mColumnNameIdx - 1) + ")";
             throw std::out_of_range(errStr);
           }
         }
@@ -773,7 +773,7 @@ namespace rapidcsv
       {
         std::string str;
         converter.ToStr(*itRow, str);
-        mData.at(static_cast<size_t>(std::distance(pColumn.begin(), itRow) + mLabelParams.mColumnNameIdx + 1)).at(
+        mData.at(GetDataRowIndex(static_cast<size_t>(std::distance(pColumn.begin(), itRow)))).at(
           dataColumnIdx) = str;
       }
     }
@@ -864,7 +864,7 @@ namespace rapidcsv
           std::string str;
           converter.ToStr(*itRow, str);
           const size_t rowIdx =
-            static_cast<size_t>(std::distance(pColumn.begin(), itRow) + (mLabelParams.mColumnNameIdx + 1));
+            GetDataRowIndex(static_cast<size_t>(std::distance(pColumn.begin(), itRow)));
           column.at(rowIdx) = str;
         }
       }
@@ -872,7 +872,7 @@ namespace rapidcsv
       while (column.size() > GetDataRowCount())
       {
         std::vector<std::string> row;
-        const size_t columnCount = std::max<size_t>(static_cast<size_t>(mLabelParams.mColumnNameIdx + 1),
+        const size_t columnCount = std::max<size_t>(GetDataRowIndex(0),
                                                     GetDataColumnCount());
         row.resize(columnCount);
         mData.push_back(row);
@@ -912,11 +912,9 @@ namespace rapidcsv
      */
     size_t GetColumnCount() const
     {
-      const size_t firstRow = static_cast<size_t>((mLabelParams.mColumnNameIdx >= 0) ? mLabelParams.mColumnNameIdx : 0);
-      const std::ptrdiff_t count =
-        static_cast<std::ptrdiff_t>((mData.size() > firstRow) ? mData.at(firstRow).size() : 0) -
-        (mLabelParams.mRowNameIdx + 1);
-      return (count >= 0) ? static_cast<size_t>(count) : 0;
+      const size_t count = GetDataColumnCount();
+      const size_t offset = GetDataColumnIndex(0);
+      return (count > offset) ? count - offset : 0;
     }
 
     /**
@@ -932,7 +930,7 @@ namespace rapidcsv
       {
         if (mRowNames.find(pRowName) != mRowNames.end())
         {
-          return static_cast<int>(mRowNames.at(pRowName)) - (mLabelParams.mColumnNameIdx + 1);
+          return (static_cast<int>(mRowNames.at(pRowName)) - 1) - mLabelParams.mColumnNameIdx;
         }
       }
       return -1;
@@ -1054,8 +1052,7 @@ namespace rapidcsv
       {
         std::string str;
         converter.ToStr(*itCol, str);
-        mData.at(dataRowIdx).at(static_cast<size_t>(std::distance(pRow.begin(),
-                                                                  itCol) + mLabelParams.mRowNameIdx + 1)) = str;
+        mData.at(dataRowIdx).at(GetDataColumnIndex(static_cast<size_t>(std::distance(pRow.begin(), itCol)))) = str;
       }
     }
 
@@ -1136,7 +1133,7 @@ namespace rapidcsv
         {
           std::string str;
           converter.ToStr(*itCol, str);
-          row.at(static_cast<size_t>(std::distance(pRow.begin(), itCol) + mLabelParams.mRowNameIdx + 1)) = str;
+          row.at(GetDataColumnIndex(static_cast<size_t>(std::distance(pRow.begin(), itCol)))) = str;
         }
       }
 
@@ -1163,9 +1160,8 @@ namespace rapidcsv
      */
     size_t GetRowCount() const
     {
-      const std::ptrdiff_t count = static_cast<std::ptrdiff_t>(mData.size()) -
-        (mLabelParams.mColumnNameIdx + 1);
-      return (count >= 0) ? static_cast<size_t>(count) : 0;
+      const size_t offset = GetDataRowIndex(0);
+      return (mData.size() > offset) ? mData.size() - offset : 0;
     }
 
     /**
@@ -1490,7 +1486,7 @@ namespace rapidcsv
       if (mLabelParams.mColumnNameIdx >= 0)
       {
         const std::vector<std::string>& labelRow = mData.at(static_cast<size_t>(mLabelParams.mColumnNameIdx));
-        const size_t offset = static_cast<size_t>(mLabelParams.mRowNameIdx + 1);
+        const size_t offset = GetDataColumnIndex(0);
         if (offset <= labelRow.size())
         {
           return std::vector<std::string>(labelRow.begin() + static_cast<std::ptrdiff_t>(offset), labelRow.end());
@@ -1871,14 +1867,14 @@ namespace rapidcsv
     inline size_t GetDataRowIndex(const size_t pRowIdx) const
     {
       const size_t firstDataRow =
-        static_cast<size_t>((mLabelParams.mColumnNameIdx + 1 >= 0) ? mLabelParams.mColumnNameIdx + 1 : 0);
+        (mLabelParams.mColumnNameIdx >= 0) ? static_cast<size_t>(mLabelParams.mColumnNameIdx) + 1 : 0;
       return pRowIdx + firstDataRow;
     }
 
     inline size_t GetDataColumnIndex(const size_t pColumnIdx) const
     {
       const size_t firstDataColumn =
-        static_cast<size_t>((mLabelParams.mRowNameIdx + 1 >= 0) ? mLabelParams.mRowNameIdx + 1 : 0);
+        (mLabelParams.mRowNameIdx >= 0) ? static_cast<size_t>(mLabelParams.mRowNameIdx) + 1 : 0;
       return pColumnIdx + firstDataColumn;
     }
 
@@ -1943,8 +1939,7 @@ namespace rapidcsv
     {
       mRowNames.clear();
       if ((mLabelParams.mRowNameIdx >= 0) &&
-          (static_cast<std::ptrdiff_t>(mData.size()) >
-           (mLabelParams.mColumnNameIdx + 1)))
+          (mData.size() > GetDataRowIndex(0)))
       {
         size_t i = 0;
         for (auto& dataRow : mData)
