@@ -1461,7 +1461,12 @@ namespace rapidcsv
       if ((nameRowIdx < mData.size()) && (dataColumnIdx < mData.at(nameRowIdx).size()))
       {
         const std::string oldName = mData.at(nameRowIdx).at(dataColumnIdx);
-        mColumnNames.erase(oldName);
+        const auto itOldName = mColumnNames.find(oldName);
+        // keep the map entry if another column has been given the old name since
+        if ((itOldName != mColumnNames.end()) && (itOldName->second == dataColumnIdx))
+        {
+          mColumnNames.erase(itOldName);
+        }
       }
       mColumnNames[pColumnName] = dataColumnIdx;
 
@@ -1530,7 +1535,12 @@ namespace rapidcsv
           (static_cast<size_t>(mLabelParams.mRowNameIdx) < mData.at(dataRowIdx).size()))
       {
         const std::string oldName = mData.at(dataRowIdx).at(static_cast<size_t>(mLabelParams.mRowNameIdx));
-        mRowNames.erase(oldName);
+        const auto itOldName = mRowNames.find(oldName);
+        // keep the map entry if another row has been given the old name since
+        if ((itOldName != mRowNames.end()) && (itOldName->second == dataRowIdx))
+        {
+          mRowNames.erase(itOldName);
+        }
       }
       mRowNames[pRowName] = dataRowIdx;
       if (mLabelParams.mRowNameIdx < 0)
