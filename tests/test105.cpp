@@ -48,6 +48,25 @@ int main()
       doc.SetRowName(0, "item1");
       unittest::ExpectEqual(std::string, doc.GetCell<std::string>("price", "item1"), "100");
     }
+
+    // Test 4: Swapping names keeps both in map
+    {
+      std::istringstream input("id,A,B\nr1,1,2\nr2,3,4\n");
+      rapidcsv::Document doc(input, rapidcsv::LabelParams(0, 0));
+
+      doc.SetColumnName(0, "B");
+      doc.SetColumnName(1, "A");
+      unittest::ExpectEqual(int, doc.GetColumnIdx("B"), 0);
+      unittest::ExpectEqual(int, doc.GetColumnIdx("A"), 1);
+
+      doc.SetRowName(0, "r2");
+      doc.SetRowName(1, "r1");
+      unittest::ExpectEqual(int, doc.GetRowIdx("r2"), 0);
+      unittest::ExpectEqual(int, doc.GetRowIdx("r1"), 1);
+
+      unittest::ExpectEqual(int, doc.GetCell<int>("B", "r2"), 1);
+      unittest::ExpectEqual(int, doc.GetCell<int>("A", "r1"), 4);
+    }
   }
   catch (const std::exception& ex)
   {
