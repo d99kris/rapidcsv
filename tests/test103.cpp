@@ -16,7 +16,7 @@ int main()
     "unsigned long long,18446744073709551615\n"
     "float,3.40282347e+38\n"
     "double,1.6e+308\n"
-    "long double,1.6e+308\n"
+    "long double,1e+22\n"
     "signed char,-128\n"
     "unsigned char,255\n"
     "short,32767\n"
@@ -59,7 +59,7 @@ int main()
 
     doc.SetCell<float>(1, 6, 3.40282347e+38f);
     doc.SetCell<double>(1, 7, 1.6E308);
-    doc.SetCell<long double>(1, 8, 1.6E308);
+    doc.SetCell<long double>(1, 8, 1E22L);
 
     doc.SetCell<signed char>(1, 9, -128);
     doc.SetCell<unsigned char>(1, 10, 255);
@@ -81,8 +81,7 @@ int main()
     double doubleval = doc.GetCell<double>(1, 7);
     unittest::ExpectTrue((doubleval > 1.5E308) && (doubleval < 1.7E308));
 
-    long double longdoubleval = doc.GetCell<long double>(1, 8);
-    unittest::ExpectTrue((longdoubleval > 1.5E308) && (longdoubleval < 1.7E308));
+    unittest::ExpectEqual(long double, doc.GetCell<long double>(1, 8), 1E22L);
 
     unittest::ExpectEqual(signed char, doc.GetCell<signed char>(1, 9), -128);
     unittest::ExpectEqual(unsigned char, doc.GetCell<unsigned char>(1, 10), 255);

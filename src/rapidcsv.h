@@ -139,7 +139,6 @@ namespace rapidcsv
           typeid(T) == typeid(unsigned) ||
           typeid(T) == typeid(unsigned long) ||
           typeid(T) == typeid(unsigned long long) ||
-          typeid(T) == typeid(long double) ||
           typeid(T) == typeid(char))
       {
         std::ostringstream out;
@@ -156,6 +155,12 @@ namespace rapidcsv
       {
         std::ostringstream out;
         out << std::setprecision(17) << pVal;
+        pStr = out.str();
+      }
+      else if (typeid(T) == typeid(long double))
+      {
+        std::ostringstream out;
+        out << std::setprecision(std::numeric_limits<long double>::max_digits10) << pVal;
         pStr = out.str();
       }
       else if (typeid(T) == typeid(signed char))
