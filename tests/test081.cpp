@@ -45,6 +45,26 @@ int main()
     std::string csvread = unittest::ReadFile(path);
 
     unittest::ExpectEqual(std::string, csvref, csvread);
+
+    // Column labels only, should not add extra columns
+    {
+      rapidcsv::Document doc2("", rapidcsv::LabelParams(0, -1), rapidcsv::SeparatorParams(',', false, false));
+      doc2.InsertColumn(0, std::vector<int>({ 1, 2 }), "A");
+      unittest::ExpectEqual(size_t, doc2.GetColumnCount(), 1);
+      std::ostringstream output;
+      doc2.Save(output);
+      unittest::ExpectEqual(std::string, output.str(), "A\n1\n2\n");
+    }
+
+    // Row labels only, should make room for the row label column
+    {
+      rapidcsv::Document doc2("", rapidcsv::LabelParams(-1, 0), rapidcsv::SeparatorParams(',', false, false));
+      doc2.InsertColumn(0, std::vector<int>({ 1, 2 }));
+      unittest::ExpectEqual(size_t, doc2.GetColumnCount(), 1);
+      std::ostringstream output;
+      doc2.Save(output);
+      unittest::ExpectEqual(std::string, output.str(), ",1\n,2\n");
+    }
   }
   catch (const std::exception& ex)
   {
