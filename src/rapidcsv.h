@@ -872,8 +872,7 @@ namespace rapidcsv
       while (column.size() > GetDataRowCount())
       {
         std::vector<std::string> row;
-        const size_t columnCount = std::max<size_t>(static_cast<size_t>(mLabelParams.mColumnNameIdx + 1),
-                                                    GetDataColumnCount());
+        const size_t columnCount = std::max<size_t>(GetDataColumnIndex(0), GetDataColumnCount());
         row.resize(columnCount);
         mData.push_back(row);
       }
