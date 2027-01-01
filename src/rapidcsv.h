@@ -1487,7 +1487,8 @@ namespace rapidcsv
      */
     std::vector<std::string> GetColumnNames() const
     {
-      if (mLabelParams.mColumnNameIdx >= 0)
+      if ((mLabelParams.mColumnNameIdx >= 0) &&
+          (static_cast<size_t>(mLabelParams.mColumnNameIdx) < mData.size()))
       {
         const std::vector<std::string>& labelRow = mData.at(static_cast<size_t>(mLabelParams.mColumnNameIdx));
         const size_t offset = static_cast<size_t>(mLabelParams.mRowNameIdx + 1);
@@ -1566,7 +1567,9 @@ namespace rapidcsv
         {
           if (std::distance(mData.begin(), itRow) > mLabelParams.mColumnNameIdx)
           {
-            rownames.push_back(itRow->at(static_cast<size_t>(mLabelParams.mRowNameIdx)));
+            // rows too short to hold a row label have an empty name
+            const size_t rowNameIdx = static_cast<size_t>(mLabelParams.mRowNameIdx);
+            rownames.push_back((rowNameIdx < itRow->size()) ? itRow->at(rowNameIdx) : std::string());
           }
         }
       }
