@@ -60,6 +60,31 @@ int main()
       unittest::ExpectEqual(float, doc.GetCell<float>("B", "2"), 0.01f);
       unittest::ExpectEqual(float, doc.GetCell<float>("C", "2"), 0.001f);
     }
+
+    {
+      // digit grouping is not written, as it can't be parsed
+      rapidcsv::Document doc("", rapidcsv::LabelParams(-1, -1),
+                             rapidcsv::SeparatorParams(';' /* pSeparator */));
+      doc.SetCell<int>(0, 0, 1234567);
+      doc.SetCell<double>(1, 0, 12345.5);
+      unittest::ExpectEqual(std::string, doc.GetCell<std::string>(0, 0), "1234567");
+      unittest::ExpectEqual(std::string, doc.GetCell<std::string>(1, 0), "12345,5");
+      unittest::ExpectEqual(int, doc.GetCell<int>(0, 0), 1234567);
+      unittest::ExpectEqual(double, doc.GetCell<double>(1, 0), 12345.5);
+    }
+
+    {
+      rapidcsv::ConverterParams converterParams;
+      converterParams.mNumericLocale = false; // do not honor numeric locale
+      rapidcsv::Document doc("", rapidcsv::LabelParams(-1, -1),
+                             rapidcsv::SeparatorParams(), converterParams);
+      doc.SetCell<int>(0, 0, 1234567);
+      doc.SetCell<double>(1, 0, 12345.5);
+      unittest::ExpectEqual(std::string, doc.GetCell<std::string>(0, 0), "1234567");
+      unittest::ExpectEqual(std::string, doc.GetCell<std::string>(1, 0), "12345.5");
+      unittest::ExpectEqual(int, doc.GetCell<int>(0, 0), 1234567);
+      unittest::ExpectEqual(double, doc.GetCell<double>(1, 0), 12345.5);
+    }
   }
   catch (const std::exception& ex)
   {

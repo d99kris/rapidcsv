@@ -143,36 +143,49 @@ namespace rapidcsv
           typeid(T) == typeid(char))
       {
         std::ostringstream out;
+        out.imbue(std::locale::classic());
         out << pVal;
         pStr = out.str();
       }
       else if (typeid(T) == typeid(float))
       {
         std::ostringstream out;
+        out.imbue(std::locale::classic());
         out << std::setprecision(9) << pVal;
         pStr = out.str();
       }
       else if (typeid(T) == typeid(double))
       {
         std::ostringstream out;
+        out.imbue(std::locale::classic());
         out << std::setprecision(17) << pVal;
         pStr = out.str();
       }
       else if (typeid(T) == typeid(signed char))
       {
         std::ostringstream out;
+        out.imbue(std::locale::classic());
         out << static_cast<int>(pVal);
         pStr = out.str();
       }
       else if (typeid(T) == typeid(unsigned char))
       {
         std::ostringstream out;
+        out.imbue(std::locale::classic());
         out << static_cast<unsigned int>(pVal);
         pStr = out.str();
       }
       else
       {
         throw no_converter();
+      }
+
+      if (mConverterParams.mNumericLocale && !std::numeric_limits<T>::is_integer)
+      {
+        // honor the decimal point of the locale, but not its digit grouping, which can't be parsed
+        const std::locale loc;
+        const char decimalPoint = std::use_facet<std::numpunct<char>>(loc).decimal_point();
+        std::replace(pStr.begin(), pStr.end(), '.', decimalPoint);
       }
     }
 
