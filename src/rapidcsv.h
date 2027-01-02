@@ -1828,12 +1828,16 @@ namespace rapidcsv
     {
       for (auto itr = mData.begin(); itr != mData.end(); ++itr)
       {
+        // A row holding a single empty cell would otherwise be written as an empty line,
+        // which reads back as a row without any cells.
+        const bool singleCellRow = (std::distance(itr->begin(), itr->end()) == 1);
         for (auto itc = itr->begin(); itc != itr->end(); ++itc)
         {
           if (mSeparatorParams.mAutoQuote &&
               ((itc->find(mSeparatorParams.mSeparator) != std::string::npos) ||
                (itc->find(mSeparatorParams.mQuoteChar) != std::string::npos) ||
-               (itc->find_first_of(" \t\n\v\f\r") != std::string::npos)))
+               (itc->find_first_of(" \t\n\v\f\r") != std::string::npos) ||
+               (singleCellRow && itc->empty())))
           {
             // escape quotes in string
             std::string str = *itc;
